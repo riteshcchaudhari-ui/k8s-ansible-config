@@ -1,0 +1,9 @@
+- name: Create output folder
+  ansible.builtin.file: {path: "{{ playbook_dir }}/generated", state: directory, mode: "0755"}
+
+# gitops-config nahi badalta; ye file helm upgrade me extra -f ke roop me jati hai
+- name: Generate Prometheus scrape targets
+  ansible.builtin.template:
+    src: scrape-values.yaml.j2
+    dest: "{{ playbook_dir }}/generated/scrape-values.yaml"
+    mode: "0644"

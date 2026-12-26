@@ -1,0 +1,14 @@
+- name: Require Slack webhook
+  ansible.builtin.assert:
+    that: lookup('env','SLACK_WEBHOOK_URL') | length > 0
+
+# monitoring-values.yaml is secret ki "url" key mount karta hai
+- name: Create Slack webhook secret
+  no_log: true
+  kubernetes.core.k8s:
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata: {name: alertmanager-slack, namespace: monitoring}
+      stringData:
+        url: "{{ lookup('env','SLACK_WEBHOOK_URL') }}"

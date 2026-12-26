@@ -1,0 +1,9 @@
+prometheus:
+  prometheusSpec:
+    additionalScrapeConfigs:
+      - job_name: node-exporter
+        static_configs:
+          - targets:
+{% for h in groups['role_eks_worker'] %}
+              - "{{ hostvars[h].private_ip_address }}:9100"
+{% endfor %}

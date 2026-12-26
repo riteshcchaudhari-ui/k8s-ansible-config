@@ -1,0 +1,10 @@
+- name: Configure EKS workers
+  hosts: role_eks_worker
+  become: true
+  roles: [node-setup, node-exporter]
+
+- name: Generate monitoring config
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  roles: [prometheus-config, alertmanager-config]
