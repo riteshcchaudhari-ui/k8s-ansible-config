@@ -1,0 +1,11 @@
+plugin: amazon.aws.aws_ec2
+regions: [ap-south-1]
+filters:
+  tag:AnsibleRole: eks-worker
+  instance-state-name: running
+keyed_groups:
+  - key: tags.AnsibleRole
+    prefix: role
+    separator: _
+compose:
+  ansible_host: 13.57.199.75
