@@ -1,0 +1,24 @@
+- name: Harden SSH
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-hardening.conf
+    mode: "0600"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      X11Forwarding no
+      MaxAuthTries 3
+    validate: /usr/sbin/sshd -t -f %s
+  notify: restart sshd
+
+- name: Kernel hardening
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-hardening.conf
+  loop: "{{ {'net.ipv4.conf.all.accept_redirects': 0, 'net.ipv4.conf.all.send_redirects': 0, 'kernel.kptr_restrict': 2} | dict2items }}"
+
+- name: containerd is enabled and running (preinstalled on EKS AMI)
+  ansible.builtin.systemd:
+    name: containerd
+    state: started
+    enabled: true
